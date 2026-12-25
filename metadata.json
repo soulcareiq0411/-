@@ -1,0 +1,6 @@
+{
+  "name": "بابونج — تنسيق الزهور الطبيعية | بغداد",
+  "description": "المتجر الإلكتروني الرسمي لزهور بابونج (camomila_iq) في الكرادة، أبو نؤاس. لكل زهرة قصة — تنسيقات زهور طبيعية فاخرة مع توصيل داخل بغداد وطلب مباشر عبر واتساب.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

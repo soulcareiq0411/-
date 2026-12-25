@@ -1,0 +1,336 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A floral arrangement product managed by the store owner and displayed publicly on the Baboonj storefront.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Arabic display title of the bouquet or arrangement."
+        },
+        "englishSubtitle": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional English subtitle."
+        },
+        "category": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,40}$",
+          "description": "Dynamic storefront category slug."
+        },
+        "categoryLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Arabic category label shown on product card."
+        },
+        "basePrice": {
+          "type": "number",
+          "description": "Base price in Iraqi Dinar (IQD) between 1000 and 5000000."
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220000,
+          "pattern": "^(/assets/[a-zA-Z0-9_./-]+|https://.+|data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+)$",
+          "description": "Safe relative asset path, HTTPS image URL, or compressed raster base64 image uploaded from mobile."
+        },
+        "imageAlt": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Accessible Arabic description of the product photo."
+        },
+        "shortDescription": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Short storefront card description."
+        },
+        "storyNote": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Poetic note displayed inside the product detail drawer."
+        },
+        "flowers": {
+          "type": "array",
+          "description": "Bounded list (max 12) of flower components."
+        },
+        "editionNote": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional unboxed subtle label such as signature or limited edition."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the product is visible to customers."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display sort priority (0 to 999)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last modification."
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "categoryLabel",
+        "basePrice",
+        "image",
+        "shortDescription",
+        "flowers",
+        "active",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoreConfig": {
+      "title": "StoreConfig",
+      "description": "Publicly readable storefront settings, contact details, and promotional announcement banner.",
+      "type": "object",
+      "properties": {
+        "brandName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "poeticLine": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "phoneDisplay": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 16,
+          "pattern": "^[0-9]{10,15}$"
+        },
+        "address": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "hours": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "instagramUrl": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 200,
+          "pattern": "^https://.+$"
+        },
+        "freeDeliveryThreshold": {
+          "type": "number"
+        },
+        "announcementEnabled": {
+          "type": "boolean"
+        },
+        "announcementText": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "announcementCta": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "categories": {
+          "type": "array",
+          "description": "Dynamic storefront categories managed by the owner (1 to 20 items of { id, label })."
+        },
+        "seasonalTheme": {
+          "type": "string",
+          "enum": ["default", "new_year", "valentine", "ramadan", "eid", "mothers_day", "iraqi_national", "graduation", "halloween", "birthday"],
+          "description": "Active seasonal/occasion visual theme for the storefront."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "brandName",
+        "tagline",
+        "poeticLine",
+        "phoneDisplay",
+        "whatsappNumber",
+        "address",
+        "hours",
+        "instagramUrl",
+        "freeDeliveryThreshold",
+        "announcementEnabled",
+        "announcementText",
+        "announcementCta",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order record containing PII. Customers may create validated new orders; only admins may read, list, update status, or delete.",
+      "type": "object",
+      "properties": {
+        "orderRef": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 20,
+          "pattern": "^BBJ-[0-9]{4,8}$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 20,
+          "pattern": "^(07|9647)[0-9]{8,9}$"
+        },
+        "zoneId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "zoneLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 220
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["cod", "zaincash", "mastercard"]
+        },
+        "paymentLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "deliveryNotes": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "itemSummaries": {
+          "type": "array",
+          "description": "Bounded list (1 to 20) of formatted order item summary lines."
+        },
+        "itemsCount": {
+          "type": "number"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "deliveryFee": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "preparing", "delivered", "cancelled"]
+        },
+        "locationLat": {
+          "type": "number",
+          "description": "Optional customer delivery latitude (-90 to 90)."
+        },
+        "locationLng": {
+          "type": "number",
+          "description": "Optional customer delivery longitude (-180 to 180)."
+        },
+        "mapsUrl": {
+          "type": "string",
+          "pattern": "^https://www\\.google\\.com/maps\\?q=-?[0-9]+(\\.[0-9]+)?,-?[0-9]+(\\.[0-9]+)?$",
+          "description": "Optional Google Maps link pointing to the customer's selected pin."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderRef",
+        "customerName",
+        "customerPhone",
+        "zoneId",
+        "zoneLabel",
+        "address",
+        "paymentMethod",
+        "paymentLabel",
+        "deliveryNotes",
+        "itemSummaries",
+        "itemsCount",
+        "subtotal",
+        "deliveryFee",
+        "total",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Registry document marking an authenticated UID as a store administrator.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Storefront catalog of floral products. Public read; admin-only write."
+    },
+    "/storeConfig/{configId}": {
+      "schema": { "$ref": "#/entities/StoreConfig" },
+      "description": "Store contact settings and promotional announcement banner (doc ID 'main'). Public get; admin-only write."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders containing PII. Anyone may create a strictly validated new order; only admins may get, list, update status, or delete."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Admin UID registry locked to bootstrapped/existing verified admins."
+    }
+  }
+}

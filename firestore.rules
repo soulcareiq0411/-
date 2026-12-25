@@ -1,0 +1,249 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'mustafahr89@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isSafeImageUrl(url) {
+      return url is string &&
+        url.size() >= 1 &&
+        url.size() <= 220000 &&
+        (
+          (url.size() <= 500 && url.matches('^(/assets/[a-zA-Z0-9_./-]+|https://.+)$')) ||
+          url.matches('^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$')
+        );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'name', 'category', 'categoryLabel', 'basePrice', 'image',
+          'shortDescription', 'flowers', 'active', 'sortOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'englishSubtitle', 'category', 'categoryLabel', 'basePrice', 'image',
+          'imageAlt', 'shortDescription', 'storyNote', 'flowers', 'editionNote',
+          'active', 'sortOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        (!('englishSubtitle' in data) || (data.englishSubtitle is string && data.englishSubtitle.size() <= 80)) &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+        data.category.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.categoryLabel is string && data.categoryLabel.size() >= 2 && data.categoryLabel.size() <= 40 &&
+        data.basePrice is number && data.basePrice >= 1000 && data.basePrice <= 5000000 &&
+        isSafeImageUrl(data.image) &&
+        (!('imageAlt' in data) || (data.imageAlt is string && data.imageAlt.size() <= 200)) &&
+        data.shortDescription is string && data.shortDescription.size() >= 1 && data.shortDescription.size() <= 300 &&
+        (!('storyNote' in data) || (data.storyNote is string && data.storyNote.size() <= 300)) &&
+        data.flowers is list && data.flowers.size() <= 12 &&
+        (data.flowers.size() == 0 || (data.flowers[0] is string && data.flowers[0].size() <= 80)) &&
+        (!('editionNote' in data) || (data.editionNote is string && data.editionNote.size() <= 40)) &&
+        data.active is bool &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 999 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStoreConfig(data) {
+      return data.keys().hasAll([
+          'brandName', 'tagline', 'poeticLine', 'phoneDisplay', 'whatsappNumber',
+          'address', 'hours', 'instagramUrl', 'freeDeliveryThreshold',
+          'announcementEnabled', 'announcementText', 'announcementCta', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'brandName', 'tagline', 'poeticLine', 'phoneDisplay', 'whatsappNumber',
+          'address', 'hours', 'instagramUrl', 'freeDeliveryThreshold',
+          'announcementEnabled', 'announcementText', 'announcementCta', 'categories',
+          'seasonalTheme', 'updatedAt'
+        ]) &&
+        data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 40 &&
+        data.tagline is string && data.tagline.size() >= 1 && data.tagline.size() <= 120 &&
+        data.poeticLine is string && data.poeticLine.size() >= 1 && data.poeticLine.size() <= 120 &&
+        data.phoneDisplay is string && data.phoneDisplay.size() >= 8 && data.phoneDisplay.size() <= 20 &&
+        data.whatsappNumber is string && data.whatsappNumber.size() >= 10 && data.whatsappNumber.size() <= 16 &&
+        data.whatsappNumber.matches('^[0-9]{10,15}$') &&
+        data.address is string && data.address.size() >= 2 && data.address.size() <= 160 &&
+        data.hours is string && data.hours.size() >= 2 && data.hours.size() <= 100 &&
+        data.instagramUrl is string && data.instagramUrl.size() >= 8 && data.instagramUrl.size() <= 200 &&
+        data.instagramUrl.matches('^https://.+$') &&
+        data.freeDeliveryThreshold is number && data.freeDeliveryThreshold >= 0 && data.freeDeliveryThreshold <= 5000000 &&
+        data.announcementEnabled is bool &&
+        data.announcementText is string && data.announcementText.size() <= 180 &&
+        data.announcementCta is string && data.announcementCta.size() <= 40 &&
+        (!('categories' in data) || (
+          data.categories is list &&
+          data.categories.size() >= 1 &&
+          data.categories.size() <= 20 &&
+          data.categories[0] is map &&
+          data.categories[0].keys().hasOnly(['id', 'label']) &&
+          data.categories[0].id is string &&
+          data.categories[0].id.matches('^[a-zA-Z0-9_\\-]{1,40}$') &&
+          data.categories[0].label is string &&
+          data.categories[0].label.size() >= 2 &&
+          data.categories[0].label.size() <= 40
+        )) &&
+        (!('seasonalTheme' in data) || data.seasonalTheme in [
+          'default', 'new_year', 'valentine', 'ramadan', 'eid',
+          'mothers_day', 'iraqi_national', 'graduation', 'halloween', 'birthday'
+        ]) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'orderRef', 'customerName', 'customerPhone', 'zoneId', 'zoneLabel',
+          'address', 'paymentMethod', 'paymentLabel', 'deliveryNotes',
+          'itemSummaries', 'itemsCount', 'subtotal', 'deliveryFee', 'total',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'orderRef', 'customerName', 'customerPhone', 'zoneId', 'zoneLabel',
+          'address', 'paymentMethod', 'paymentLabel', 'deliveryNotes',
+          'itemSummaries', 'itemsCount', 'subtotal', 'deliveryFee', 'total',
+          'status', 'locationLat', 'locationLng', 'mapsUrl', 'createdAt', 'updatedAt'
+        ]) &&
+        data.orderRef is string && data.orderRef.size() >= 6 && data.orderRef.size() <= 20 &&
+        data.orderRef.matches('^BBJ-[0-9]{4,8}$') &&
+        data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100 &&
+        data.customerPhone is string && data.customerPhone.size() >= 10 && data.customerPhone.size() <= 20 &&
+        data.customerPhone.matches('^(07|9647)[0-9]{8,9}$') &&
+        data.zoneId is string && data.zoneId.size() >= 2 && data.zoneId.size() <= 40 &&
+        data.zoneLabel is string && data.zoneLabel.size() >= 2 && data.zoneLabel.size() <= 100 &&
+        data.address is string && data.address.size() <= 220 &&
+        data.paymentMethod in ['cod', 'zaincash', 'mastercard'] &&
+        data.paymentLabel is string && data.paymentLabel.size() >= 2 && data.paymentLabel.size() <= 60 &&
+        data.deliveryNotes is string && data.deliveryNotes.size() <= 250 &&
+        data.itemSummaries is list && data.itemSummaries.size() >= 1 && data.itemSummaries.size() <= 20 &&
+        data.itemSummaries[0] is string && data.itemSummaries[0].size() <= 260 &&
+        data.itemsCount is number && data.itemsCount >= 1 && data.itemsCount <= 50 &&
+        data.subtotal is number && data.subtotal >= 1000 && data.subtotal <= 50000000 &&
+        data.deliveryFee is number && data.deliveryFee >= 0 && data.deliveryFee <= 100000 &&
+        data.total is number && data.total == data.subtotal + data.deliveryFee &&
+        data.status in ['new', 'preparing', 'delivered', 'cancelled'] &&
+        (!('locationLat' in data) || (data.locationLat is number && data.locationLat >= -90 && data.locationLat <= 90)) &&
+        (!('locationLng' in data) || (data.locationLng is number && data.locationLng >= -180 && data.locationLng <= 180)) &&
+        (!('mapsUrl' in data) || (data.mapsUrl is string && data.mapsUrl.size() <= 160 && data.mapsUrl.matches('^https://www\\.google\\.com/maps\\?q=-?[0-9]+(\\.[0-9]+)?,-?[0-9]+(\\.[0-9]+)?$'))) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminMember(data) {
+      return data.keys().hasAll(['email', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'createdAt']) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Public catalog of bouquets; admin-only writes
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (existing().active == true || isAdmin());
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isValidId(productId) &&
+        isValidProduct(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isValidId(productId) &&
+        isValidProduct(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'englishSubtitle', 'category', 'categoryLabel', 'basePrice', 'image',
+          'imageAlt', 'shortDescription', 'storyNote', 'flowers', 'editionNote',
+          'active', 'sortOrder', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    // Public store config & announcement banner (single doc 'main')
+    match /storeConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'main';
+      allow list: if false;
+      allow create: if isValidId(configId) &&
+        configId == 'main' &&
+        isValidStoreConfig(incoming()) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isValidId(configId) &&
+        configId == 'main' &&
+        isValidStoreConfig(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandName', 'tagline', 'poeticLine', 'phoneDisplay', 'whatsappNumber',
+          'address', 'hours', 'instagramUrl', 'freeDeliveryThreshold',
+          'announcementEnabled', 'announcementText', 'announcementCta', 'categories',
+          'seasonalTheme', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if false;
+    }
+
+    // Orders containing PII: customers can create validated 'new' orders; ONLY admins read/list/manage
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(orderId) &&
+        isValidOrder(incoming()) &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(orderId) &&
+        isValidOrder(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    // Admin UID registry (prevents privilege escalation)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(adminUid) &&
+        isValidAdminMember(incoming()) &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isValidId(adminUid) && isBootstrappedAdmin();
+    }
+  }
+}

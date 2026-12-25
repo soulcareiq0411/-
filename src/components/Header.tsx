@@ -1,0 +1,149 @@
+import { useEffect, useState } from 'react';
+import { Menu, ShoppingBag, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+
+interface HeaderProps {
+  cartCount: number;
+  hasAnnouncement?: boolean;
+  onOpenCart: () => void;
+}
+
+const NAV_LINKS = [
+  { href: '#collection', label: 'التنسيقات' },
+  { href: '#story', label: 'حكايتنا' },
+  { href: '#delivery', label: 'التوصيل والدفع' },
+  { href: '#contact', label: 'تواصل معنا' },
+];
+
+export function Header({ cartCount, hasAnnouncement = false, onOpenCart }: HeaderProps) {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <>
+      <header
+        className={`fixed inset-x-0 z-40 transition-all duration-300 ${
+          hasAnnouncement ? 'top-9' : 'top-0'
+        } ${
+          scrolled
+            ? 'bg-[#22367B]/95 backdrop-blur-md border-b border-[#DDD798]/15 py-3 shadow-[0_8px_30px_rgba(14,23,54,0.18)]'
+            : 'bg-transparent py-4'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between gap-6 lg:gap-8">
+          {/* Zone 1: Exact Official Brand Logo & Wordmark */}
+          <a
+            href="#top"
+            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group focus-visible:outline-[#DDD798]"
+            aria-label="بابونج - الرئيسية"
+          >
+            <img
+              src="/assets/bouquets/rosette-baboonj-exact.png"
+              alt=""
+              aria-hidden="true"
+              className="w-8 h-8 object-contain transition-transform duration-500 group-hover:rotate-45 shrink-0"
+              referrerPolicy="no-referrer"
+            />
+            <img
+              src="/assets/bouquets/wordmark-baboonj.png"
+              alt="بابونج"
+              className="h-7 w-auto object-contain shrink-0"
+              referrerPolicy="no-referrer"
+            />
+          </a>
+
+          {/* Zone 2: Clean single-line nav links */}
+          <nav
+            aria-label="التنقل الرئيسي"
+            className="hidden md:flex items-center gap-8 text-[15px] font-medium text-[#F9F8F4]/90"
+          >
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="relative py-1 whitespace-nowrap shrink-0 transition-colors duration-200 hover:text-[#DDD798] after:content-[''] after:absolute after:bottom-0 after:right-0 after:h-px after:w-0 after:bg-[#DDD798] after:transition-all after:duration-200 hover:after:w-full focus-visible:outline-[#DDD798]"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Zone 3: Single primary action (Shopping Bag) + Mobile toggle */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenCart}
+              aria-label={`فتح سلة الطلبات (${cartCount} منتج)`}
+              className="relative inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#DDD798] text-[#111936] text-sm font-semibold whitespace-nowrap shrink-0 transition-all duration-200 hover:bg-[#E9E4A9] active:scale-[0.98] focus-visible:outline-[#DDD798]"
+            >
+              <ShoppingBag className="w-4 h-4 shrink-0" strokeWidth={2} />
+              <span>السلة</span>
+              <AnimatePresence mode="popLayout">
+                {cartCount > 0 && (
+                  <motion.span
+                    key={cartCount}
+                    initial={{ scale: 0.6, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.6, opacity: 0 }}
+                    transition={{ type: 'spring', stiffness: 500, damping: 28 }}
+                    className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#162354] text-[#DDD798] text-xs font-bold tabular-nums"
+                  >
+                    {cartCount}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label={mobileOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+              aria-expanded={mobileOpen}
+              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#DDD798]/30 text-[#F9F8F4] hover:bg-white/10 transition-colors shrink-0"
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className={`fixed inset-x-0 z-30 md:hidden bg-[#162354]/98 backdrop-blur-xl border-b border-[#DDD798]/20 shadow-2xl ${
+              hasAnnouncement ? 'top-[104px]' : 'top-[68px]'
+            }`}
+          >
+            <nav
+              aria-label="قائمة الهاتف"
+              className="flex flex-col px-6 py-5 divide-y divide-white/10"
+            >
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="py-3.5 text-base font-medium text-[#F9F8F4] hover:text-[#DDD798] transition-colors"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

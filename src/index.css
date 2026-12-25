@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+@theme {
+  --color-babylon-950: #0E1736;
+  --color-babylon-900: #162354;
+  --color-babylon-800: #1E306E;
+  --color-babylon-700: #22367B;
+  --color-babylon-600: #2F4796;
+  --color-babylon-500: #4A60A8;
+  --color-babylon-200: #CFD6EB;
+  --color-babylon-100: #E8ECF6;
+
+  --color-chamomile-300: #E9E4A9;
+  --color-chamomile-400: #DDD798;
+  --color-chamomile-500: #CEC676;
+  --color-chamomile-600: #9E9440;
+  --color-chamomile-700: #766E2B;
+
+  --color-ivory-50: #FDFCF9;
+  --color-ivory-100: #F9F8F4;
+  --color-ivory-200: #F1EFE8;
+  --color-ivory-300: #E4E1D6;
+
+  --color-crimson-700: #7C1520;
+  --color-crimson-600: #991B29;
+
+  --font-display: "Reem Kufi", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+    background-color: #F9F8F4;
+    color: #111936;
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-display);
+  }
+
+  h3, h4 {
+    font-family: var(--font-body);
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid #22367B;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle editorial paper grain without visual noise */
+.babylon-surface {
+  background-color: #22367B;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(221, 215, 152, 0.08) 0%, transparent 48%),
+    radial-gradient(circle at 82% 78%, rgba(14, 23, 54, 0.45) 0%, transparent 55%);
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* GPU-accelerated seasonal theme animations */
+@keyframes seasonal-fall {
+  0% {
+    transform: translate3d(0, -10%, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(var(--seasonal-drift, 20px), 780px, 0) rotate(var(--seasonal-rot, 180deg));
+    opacity: 0;
+  }
+}
+
+@keyframes seasonal-float-up {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(var(--seasonal-drift, 18px), -700px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes seasonal-swing {
+  0%, 100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes seasonal-sway-gentle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) rotate(1.5deg);
+  }
+}
+
+@keyframes seasonal-twinkle {
+  0%, 100% {
+    transform: scale(0.75);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+@keyframes seasonal-bat-glide {
+  0% {
+    transform: translate3d(-120px, 0, 0) scale(0.85);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(260px, -24px, 0) scale(1);
+    opacity: 0.8;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(680px, 12px, 0) scale(0.8);
+    opacity: 0;
+  }
+}
+
+.seasonal-fall {
+  animation-name: seasonal-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.seasonal-float-up {
+  animation-name: seasonal-float-up;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.seasonal-swing {
+  animation: seasonal-swing 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.seasonal-sway-gentle {
+  animation: seasonal-sway-gentle 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.seasonal-twinkle {
+  animation: seasonal-twinkle 3.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.seasonal-bat-glide {
+  animation: seasonal-bat-glide 13s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
