@@ -1,26 +1,34 @@
 import { motion } from 'framer-motion';
 import { MessageCircle } from 'lucide-react';
+import { useSeasonalTheme } from '../context/ThemeContext';
 import type { StoreConfig } from '../types/store';
 import { buildCustomInquiryUrl } from '../utils/cart';
 import { IshtarGateArt } from './BrandMarks';
+import { SeasonalLink } from './SeasonalButton';
+import { SeasonalOverlay } from './SeasonalOverlay';
 
 interface HeritageSectionProps {
   config: StoreConfig;
 }
 
 export function HeritageSection({ config }: HeritageSectionProps) {
+  const theme = useSeasonalTheme();
+
   return (
     <section
       id="story"
       aria-labelledby="story-heading"
-      className="relative babylon-surface text-[#F9F8F4] overflow-hidden py-20 lg:py-28"
+      style={{ backgroundImage: theme.storyBgCss }}
+      className="relative bg-[#162354] text-[#F9F8F4] overflow-hidden py-20 lg:py-28 transition-[background-image] duration-700"
     >
+      <SeasonalOverlay theme={theme.id} variant="story" />
+
       {/* Subtle Ishtar Gate Architectural Line Art on Right */}
       <div className="pointer-events-none select-none absolute bottom-0 -right-24 w-[380px] lg:w-[460px] opacity-80">
         <IshtarGateArt strokeColor="rgba(221, 215, 152, 0.08)" />
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-8">
+      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch">
           {/* Editorial Story & Real Thank-You Card Tribute */}
           <motion.div
@@ -38,14 +46,15 @@ export function HeritageSection({ config }: HeritageSectionProps) {
                 className="w-9 h-9 object-contain shrink-0"
                 referrerPolicy="no-referrer"
               />
-              <span className="text-sm font-medium text-[#DDD798]">
+              <span style={{ color: theme.accent }} className="text-sm font-medium">
                 {config.poeticLine}
               </span>
             </div>
 
             <h2
               id="story-heading"
-              className="font-display text-3xl sm:text-5xl font-semibold leading-[1.2] text-[#DDD798]"
+              style={{ color: theme.accent }}
+              className="font-display text-3xl sm:text-5xl font-semibold leading-[1.2]"
             >
               إليك زهوراً تروي حكايتك
             </h2>
@@ -59,7 +68,7 @@ export function HeritageSection({ config }: HeritageSectionProps) {
             {/* Editorial Services Breakdown */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-white/15">
               <div>
-                <h3 className="font-body text-base font-semibold text-[#DDD798]">
+                <h3 style={{ color: theme.accent }} className="font-body text-base font-semibold">
                   طلبات المفرد والإهداء
                 </h3>
                 <p className="mt-1.5 text-sm text-[#CFD6EB]/85 leading-relaxed">
@@ -67,7 +76,7 @@ export function HeritageSection({ config }: HeritageSectionProps) {
                 </p>
               </div>
               <div>
-                <h3 className="font-body text-base font-semibold text-[#DDD798]">
+                <h3 style={{ color: theme.accent }} className="font-body text-base font-semibold">
                   الجملة وتنسيق المناسبات
                 </h3>
                 <p className="mt-1.5 text-sm text-[#CFD6EB]/85 leading-relaxed">
@@ -76,19 +85,19 @@ export function HeritageSection({ config }: HeritageSectionProps) {
               </div>
             </div>
 
-            <div className="pt-4">
-              <a
+            <div className="pt-5">
+              <SeasonalLink
                 href={buildCustomInquiryUrl(
                   'تنسيق خاص أو طلب جملة ومناسبات',
                   config.whatsappNumber
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#DDD798] text-[#111936] text-[15px] font-semibold transition-all duration-200 hover:bg-[#E9E4A9] hover:-translate-y-0.5 whitespace-nowrap focus-visible:outline-[#DDD798]"
+                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full text-[15px] font-semibold whitespace-nowrap focus-visible:outline-[#DDD798]"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" />
                 <span>اطلب تنسيقاً خاصاً عبر واتساب</span>
-              </a>
+              </SeasonalLink>
             </div>
           </motion.div>
 
@@ -100,7 +109,10 @@ export function HeritageSection({ config }: HeritageSectionProps) {
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 flex"
           >
-            <div className="relative w-full overflow-hidden rounded-2xl border border-[#DDD798]/25 bg-[#F1EFE8] aspect-[4/5] lg:aspect-auto lg:min-h-[540px] shadow-[0_28px_60px_rgba(8,14,34,0.4)]">
+            <div
+              style={{ borderColor: theme.heroFrameBorder }}
+              className="relative w-full overflow-hidden rounded-2xl border bg-[#F1EFE8] aspect-[4/5] lg:aspect-auto lg:min-h-[540px] shadow-[0_28px_60px_rgba(8,14,34,0.4)] transition-colors duration-500"
+            >
               <img
                 src="/assets/bouquets/heritage-basket.jpg"
                 alt="سلة بابونج بالورود الطبيعية مع شريطة المتجر الذهبية وبطاقة الشعار الرسمية"
@@ -109,7 +121,9 @@ export function HeritageSection({ config }: HeritageSectionProps) {
                 referrerPolicy="no-referrer"
               />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0E1736]/88 via-[#0E1736]/35 to-transparent p-6 pt-16">
-                <p className="font-body text-lg font-semibold text-[#DDD798]">شكراً لاختيارك بابونج</p>
+                <p style={{ color: theme.accent }} className="font-body text-lg font-semibold">
+                  شكراً لاختيارك بابونج
+                </p>
                 <p className="text-xs text-[#E8ECF6]/85 mt-1">
                   شريطة بابونج السوداء المطرزة بالذهب مع بطاقة الإهداء الرسمية في كل طلب
                 </p>

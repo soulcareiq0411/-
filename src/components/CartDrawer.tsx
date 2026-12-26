@@ -21,6 +21,8 @@ import type {
   PaymentMethodId,
   StoreConfig,
 } from '../types/store';
+import { useSeasonalTheme } from '../context/ThemeContext';
+import { SeasonalButton } from './SeasonalButton';
 import {
   buildConfirmedOrder,
   calculateDeliveryFee,
@@ -64,6 +66,7 @@ export function CartDrawer({
   const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrder | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [copiedRef, setCopiedRef] = useState(false);
+  const theme = useSeasonalTheme();
 
   useEffect(() => {
     if (!open) return;
@@ -575,29 +578,31 @@ export function CartDrawer({
                   </div>
                   <div className="flex items-center justify-between pt-2 border-t border-[#E4E1D6] text-base font-bold text-[#111936]">
                     <span>الإجمالي</span>
-                    <span className="tabular-nums text-[#22367B]">{formatIQD(total)}</span>
+                    <span style={{ color: theme.priceColor }} className="tabular-nums">
+                      {formatIQD(total)}
+                    </span>
                   </div>
                 </div>
 
                 {step === 'bag' ? (
-                  <button
+                  <SeasonalButton
                     key="btn-to-checkout"
                     type="button"
                     onClick={() => {
                       setErrors({});
                       setStep('checkout');
                     }}
-                    className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-[#22367B] text-[#DDD798] text-[15px] font-semibold transition-all duration-200 hover:bg-[#1A2A63] active:scale-[0.99]"
+                    className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-full text-[15px] font-semibold"
                   >
                     <span>متابعة الطلب</span>
-                  </button>
+                  </SeasonalButton>
                 ) : (
-                  <button
+                  <SeasonalButton
                     key="btn-submit-order"
                     type="submit"
                     form="checkout-form"
                     disabled={submitting}
-                    className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-[#22367B] text-[#DDD798] text-[15px] font-semibold transition-all duration-200 hover:bg-[#1A2A63] active:scale-[0.99] disabled:opacity-70"
+                    className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-full text-[15px] font-semibold disabled:opacity-70"
                   >
                     {submitting ? (
                       <>
@@ -610,7 +615,7 @@ export function CartDrawer({
                         <span>تأكيد الطلب وإرساله للواتساب</span>
                       </>
                     )}
-                  </button>
+                  </SeasonalButton>
                 )}
               </div>
             )}

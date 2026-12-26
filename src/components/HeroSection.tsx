@@ -6,6 +6,7 @@ import { getSeasonalTheme } from '../data/themes';
 import type { BouquetProduct, StoreConfig } from '../types/store';
 import { formatIQD } from '../utils/cart';
 import { IshtarGateArt } from './BrandMarks';
+import { SeasonalButton } from './SeasonalButton';
 import { SeasonalOverlay } from './SeasonalOverlay';
 
 interface HeroSectionProps {
@@ -162,24 +163,25 @@ export function HeroSection({
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                className="flex flex-wrap items-center gap-4 pt-2"
+                className="flex flex-wrap items-center gap-4 pt-4"
               >
-                <button
+                <SeasonalButton
                   type="button"
                   onClick={onExplore}
-                  className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#DDD798] text-[#111936] text-[15px] font-semibold transition-all duration-200 hover:bg-[#E9E4A9] hover:-translate-y-0.5 active:translate-y-0 whitespace-nowrap focus-visible:outline-[#DDD798]"
+                  className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full text-[15px] font-semibold whitespace-nowrap focus-visible:outline-[#DDD798]"
                 >
                   <span>تصفح التنسيقات</span>
                   <ArrowLeft className="w-4 h-4 shrink-0" />
-                </button>
+                </SeasonalButton>
 
-                <button
+                <SeasonalButton
                   type="button"
+                  variant="secondary"
                   onClick={onQuickOrderFeatured}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-[#DDD798]/40 text-[#F9F8F4] text-[15px] font-medium transition-all duration-200 hover:bg-white/10 hover:border-[#DDD798] whitespace-nowrap focus-visible:outline-[#DDD798]"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border text-[15px] font-medium hover:bg-white/10 whitespace-nowrap focus-visible:outline-[#DDD798]"
                 >
                   <span>اطلب صندوق عشتار</span>
-                </button>
+                </SeasonalButton>
               </motion.div>
 
               <motion.div
@@ -205,11 +207,24 @@ export function HeroSection({
                 transition={{ duration: 0.8, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
                 className="relative w-full max-w-[460px] lg:max-w-[490px]"
               >
-                {/* Delicate Gold Outer Arch Frame */}
+                {/* Delicate Seasonal Outer Arch Frame */}
                 <div
-                  className="absolute -inset-3 rounded-t-[240px] rounded-b-[20px] border border-[#DDD798]/30 pointer-events-none"
+                  style={{ borderColor: activeTheme.heroFrameBorder }}
+                  className="absolute -inset-3 rounded-t-[240px] rounded-b-[20px] border pointer-events-none transition-colors duration-500"
                   aria-hidden="true"
                 />
+                {activeTheme.id === 'new_year' && (
+                  <svg
+                    viewBox="0 0 220 34"
+                    aria-hidden="true"
+                    className="pointer-events-none select-none absolute -top-5 left-1/2 -translate-x-1/2 w-36 h-7 z-20 drop-shadow-[0_3px_8px_rgba(255,255,255,0.5)]"
+                  >
+                    <path
+                      d="M12 24 Q34 4 64 14 Q98 -2 132 13 Q166 2 208 24 Q190 29 170 22 Q144 32 114 21 Q82 32 54 22 Q32 29 12 24 Z"
+                      fill="#FFFFFF"
+                    />
+                  </svg>
+                )}
 
                 {/* Primary Hero Floral Photo */}
                 <div className="relative overflow-hidden rounded-t-[228px] rounded-b-[14px] bg-[#13322B] aspect-[4/5] shadow-[0_32px_70px_rgba(8,14,34,0.48)]">
@@ -245,7 +260,8 @@ export function HeroSection({
       <section
         id="delivery"
         aria-label="مزايا التوصيل والدفع"
-        className="bg-[#F1EFE8] border-b border-[#E4E1D6]"
+        style={{ backgroundColor: activeTheme.surfaceBg, borderBottomColor: activeTheme.borderColor }}
+        className="border-b transition-colors duration-500"
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-8 py-6 lg:py-7">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
@@ -260,12 +276,28 @@ export function HeroSection({
                   transition={{ duration: 0.45, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
                   className="flex items-start gap-3.5"
                 >
-                  <div className="w-10 h-10 rounded-full bg-[#22367B]/8 text-[#22367B] flex items-center justify-center shrink-0">
+                  <div
+                    style={{
+                      backgroundColor: activeTheme.trustIconBg,
+                      color: activeTheme.trustIconColor,
+                    }}
+                    className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors duration-500"
+                  >
                     <Icon className="w-[18px] h-[18px]" strokeWidth={1.8} />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="font-body text-sm font-semibold text-[#111936]">{item.title}</h2>
-                    <p className="text-xs text-[#4B5368] mt-1 leading-relaxed">{item.subtitle}</p>
+                    <h2
+                      style={{ color: activeTheme.inkPrimary }}
+                      className="font-body text-sm font-semibold"
+                    >
+                      {item.title}
+                    </h2>
+                    <p
+                      style={{ color: activeTheme.inkMuted }}
+                      className="text-xs mt-1 leading-relaxed"
+                    >
+                      {item.subtitle}
+                    </p>
                   </div>
                 </motion.div>
               );

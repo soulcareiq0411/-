@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useSeasonalTheme } from '../context/ThemeContext';
+import { SeasonalButton } from './SeasonalButton';
 
 interface HeaderProps {
   cartCount: number;
@@ -18,6 +20,7 @@ const NAV_LINKS = [
 export function Header({ cartCount, hasAnnouncement = false, onOpenCart }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const theme = useSeasonalTheme();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -29,11 +32,19 @@ export function Header({ cartCount, hasAnnouncement = false, onOpenCart }: Heade
   return (
     <>
       <header
+        style={
+          scrolled
+            ? {
+                backgroundColor: theme.headerBg,
+                borderBottomColor: theme.heroFrameBorder,
+              }
+            : undefined
+        }
         className={`fixed inset-x-0 z-40 transition-all duration-300 ${
           hasAnnouncement ? 'top-9' : 'top-0'
         } ${
           scrolled
-            ? 'bg-[#22367B]/95 backdrop-blur-md border-b border-[#DDD798]/15 py-3 shadow-[0_8px_30px_rgba(14,23,54,0.18)]'
+            ? 'backdrop-blur-md border-b py-3 shadow-[0_8px_30px_rgba(14,23,54,0.22)]'
             : 'bg-transparent py-4'
         }`}
       >
@@ -68,7 +79,7 @@ export function Header({ cartCount, hasAnnouncement = false, onOpenCart }: Heade
               <a
                 key={link.href}
                 href={link.href}
-                className="relative py-1 whitespace-nowrap shrink-0 transition-colors duration-200 hover:text-[#DDD798] after:content-[''] after:absolute after:bottom-0 after:right-0 after:h-px after:w-0 after:bg-[#DDD798] after:transition-all after:duration-200 hover:after:w-full focus-visible:outline-[#DDD798]"
+                className="relative py-1 whitespace-nowrap shrink-0 transition-colors duration-200 hover:text-white after:content-[''] after:absolute after:bottom-0 after:right-0 after:h-px after:w-0 after:bg-current after:transition-all after:duration-200 hover:after:w-full focus-visible:outline-[#DDD798]"
               >
                 {link.label}
               </a>
@@ -77,11 +88,12 @@ export function Header({ cartCount, hasAnnouncement = false, onOpenCart }: Heade
 
           {/* Zone 3: Single primary action (Shopping Bag) + Mobile toggle */}
           <div className="flex items-center gap-2.5 shrink-0">
-            <button
+            <SeasonalButton
               type="button"
+              compact
               onClick={onOpenCart}
               aria-label={`فتح سلة الطلبات (${cartCount} منتج)`}
-              className="relative inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#DDD798] text-[#111936] text-sm font-semibold whitespace-nowrap shrink-0 transition-all duration-200 hover:bg-[#E9E4A9] active:scale-[0.98] focus-visible:outline-[#DDD798]"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 focus-visible:outline-[#DDD798]"
             >
               <ShoppingBag className="w-4 h-4 shrink-0" strokeWidth={2} />
               <span>السلة</span>
@@ -93,20 +105,20 @@ export function Header({ cartCount, hasAnnouncement = false, onOpenCart }: Heade
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.6, opacity: 0 }}
                     transition={{ type: 'spring', stiffness: 500, damping: 28 }}
-                    className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#162354] text-[#DDD798] text-xs font-bold tabular-nums"
+                    className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-black/25 text-white text-xs font-bold tabular-nums"
                   >
                     {cartCount}
                   </motion.span>
                 )}
               </AnimatePresence>
-            </button>
+            </SeasonalButton>
 
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
               aria-expanded={mobileOpen}
-              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#DDD798]/30 text-[#F9F8F4] hover:bg-white/10 transition-colors shrink-0"
+              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/30 text-[#F9F8F4] hover:bg-white/10 transition-colors shrink-0"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -122,7 +134,8 @@ export function Header({ cartCount, hasAnnouncement = false, onOpenCart }: Heade
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className={`fixed inset-x-0 z-30 md:hidden bg-[#162354]/98 backdrop-blur-xl border-b border-[#DDD798]/20 shadow-2xl ${
+            style={{ backgroundColor: theme.headerBg, borderBottomColor: theme.heroFrameBorder }}
+            className={`fixed inset-x-0 z-30 md:hidden backdrop-blur-xl border-b shadow-2xl ${
               hasAnnouncement ? 'top-[104px]' : 'top-[68px]'
             }`}
           >

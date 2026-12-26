@@ -24,6 +24,8 @@ import { HeritageSection } from './components/HeritageSection';
 import { ProductDrawer } from './components/ProductDrawer';
 import { CartDrawer } from './components/CartDrawer';
 import { Footer } from './components/Footer';
+import { SeasonalThemeProvider } from './context/ThemeContext';
+import { getSeasonalTheme } from './data/themes';
 
 const STORAGE_KEY = 'baboonj_cart_v1';
 
@@ -143,9 +145,15 @@ export default function App() {
     setSelectedProduct(featuredProduct);
   };
 
+  const activeTheme = getSeasonalTheme(storeConfig.seasonalTheme);
+
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#F9F8F4] text-[#111936]">
+      <SeasonalThemeProvider themeId={storeConfig.seasonalTheme}>
+      <div
+        style={{ backgroundColor: activeTheme.pageBg, color: activeTheme.inkPrimary }}
+        className="min-h-screen flex flex-col transition-colors duration-500"
+      >
         <AnnouncementBanner
           visible={hasAnnouncement}
           text={storeConfig.announcementText}
@@ -226,6 +234,7 @@ export default function App() {
           )}
         </AnimatePresence>
       </div>
+      </SeasonalThemeProvider>
     </MotionConfig>
   );
 }

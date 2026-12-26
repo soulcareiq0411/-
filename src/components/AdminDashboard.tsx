@@ -71,6 +71,7 @@ import type {
 import { formatIQD } from '../utils/cart';
 import { compressPhoneImage } from '../utils/imageUpload';
 import { SeasonalOverlay } from './SeasonalOverlay';
+import { SeasonalButton } from './SeasonalButton';
 
 interface AdminDashboardProps {
   onExit: () => void;
@@ -1501,8 +1502,29 @@ export function AdminDashboard({ onExit, onDataChanged }: AdminDashboardProps) {
                       </div>
                     </div>
 
-                    <div className="p-4 flex flex-col justify-between gap-3">
-                      <p className="text-xs text-[#4B5368] leading-relaxed">{theme.subtitle}</p>
+                    <div className="p-4 flex flex-col justify-between gap-3.5">
+                      <div className="space-y-1.5">
+                        <p className="text-xs text-[#4B5368] leading-relaxed">{theme.subtitle}</p>
+                        <p className="text-[11px] font-semibold text-[#22367B]">
+                          تأثير الزر: {theme.buttonEffectLabel}
+                        </p>
+                      </div>
+
+                      {/* Live Interactive Button Preview (tap to watch snow/petals/stars burst!) */}
+                      <div
+                        className="rounded-xl px-4 py-4 flex items-center justify-center overflow-visible"
+                        style={{ background: theme.heroBgCss, backgroundColor: theme.footerBg }}
+                      >
+                        <SeasonalButton
+                          type="button"
+                          compact
+                          forceThemeId={theme.id}
+                          className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-full text-xs font-semibold whitespace-nowrap"
+                        >
+                          <span>جرّب ضغطة الزر</span>
+                        </SeasonalButton>
+                      </div>
+
                       <button
                         type="button"
                         disabled={savingConfig || isActive}

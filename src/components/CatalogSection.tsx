@@ -5,6 +5,8 @@ import { BOUQUETS, CATEGORIES } from '../data/products';
 import type { BouquetProduct, CategoryId, CategoryItem } from '../types/store';
 import { formatIQD } from '../utils/cart';
 import { ChamomileRosette } from './BrandMarks';
+import { useSeasonalTheme } from '../context/ThemeContext';
+import { SeasonalButton } from './SeasonalButton';
 
 interface CatalogSectionProps {
   products: BouquetProduct[];
@@ -21,6 +23,7 @@ export function CatalogSection({
 }: CatalogSectionProps) {
   const [activeCategory, setActiveCategory] = useState<CategoryId>('all');
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const theme = useSeasonalTheme();
 
   const dynamicCategories = useMemo<CategoryItem[]>(() => {
     const base =
@@ -50,22 +53,27 @@ export function CatalogSection({
     <section
       id="collection"
       aria-labelledby="collection-heading"
-      className="py-20 lg:py-28 bg-[#F9F8F4]"
+      style={{ backgroundColor: theme.pageBg }}
+      className="py-20 lg:py-28 transition-colors duration-500"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         {/* Section Heading + Clean Filter Controls */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b border-[#E4E1D6]">
+        <div
+          style={{ borderBottomColor: theme.borderColor }}
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b"
+        >
           <div className="space-y-2.5 max-w-xl">
-            <p className="text-xs font-medium text-[#766E2B]">
+            <p style={{ color: theme.priceColor }} className="text-xs font-semibold">
               تشكيلة بابونج الطبيعية
             </p>
             <h2
               id="collection-heading"
-              className="font-display text-3xl sm:text-4xl font-semibold text-[#111936] leading-tight"
+              style={{ color: theme.inkPrimary }}
+              className="font-display text-3xl sm:text-4xl font-semibold leading-tight"
             >
               تنسيقات مُختارة لكل شعور
             </h2>
-            <p className="text-[15px] text-[#4B5368] leading-relaxed">
+            <p style={{ color: theme.inkMuted }} className="text-[15px] leading-relaxed">
               كل باقة تُنسّق يدوياً من أزهار طبيعية طازجة وتصلك مع بطاقة إهداء خاصة وشريطة بابونج.
             </p>
           </div>
@@ -85,17 +93,15 @@ export function CatalogSection({
                   type="button"
                   aria-selected={isActive}
                   onClick={() => setActiveCategory(cat.id)}
-                  className={`relative px-4 py-2 text-sm font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors duration-200 ${
-                    isActive
-                      ? 'text-[#22367B]'
-                      : 'text-[#5A6275] hover:text-[#111936]'
-                  }`}
+                  style={isActive ? { color: theme.tabActiveText } : { color: theme.inkMuted }}
+                  className="relative px-4 py-2 text-sm font-semibold rounded-lg whitespace-nowrap shrink-0 transition-colors duration-200 hover:opacity-85"
                 >
                   {isActive && (
                     <motion.span
                       layoutId="activeCategoryIndicator"
                       transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                      className="absolute inset-0 rounded-lg bg-[#22367B]/8"
+                      style={{ backgroundColor: theme.tabActiveBg }}
+                      className="absolute inset-0 rounded-lg"
                       aria-hidden="true"
                     />
                   )}
@@ -125,53 +131,62 @@ export function CatalogSection({
                   className="group flex flex-col"
                 >
                   {/* Image Container */}
-                  <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-[#EAE7DD]">
-                    <button
-                      type="button"
-                      onClick={() => onSelectProduct(product)}
-                      aria-label={`عرض تفاصيل ${product.name}`}
-                      className="block w-full h-full text-right focus-visible:outline-[#22367B]"
-                    >
-                      {imgFailed ? (
-                        <div className="w-full h-full flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#22367B] to-[#162354] p-6 text-center text-[#DDD798]">
-                          <ChamomileRosette className="w-12 h-12" color="#DDD798" />
-                          <span className="font-display text-lg">{product.name}</span>
-                        </div>
-                      ) : (
-                        <img
-                          src={product.image}
-                          alt={product.imageAlt}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          onError={() =>
-                            setFailedImages((prev) => ({ ...prev, [product.id]: true }))
-                          }
-                          className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                        />
-                      )}
-                    </button>
+                  <div
+                    style={{ borderColor: theme.cardBorder }}
+                    className="relative aspect-[4/5] w-full rounded-xl bg-[#EAE7DD] border transition-colors duration-500"
+                  >
+                    <div className="w-full h-full overflow-hidden rounded-[11px]">
+                      <button
+                        type="button"
+                        onClick={() => onSelectProduct(product)}
+                        aria-label={`عرض تفاصيل ${product.name}`}
+                        className="block w-full h-full text-right focus-visible:outline-[#22367B]"
+                      >
+                        {imgFailed ? (
+                          <div className="w-full h-full flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#22367B] to-[#162354] p-6 text-center text-[#DDD798]">
+                            <ChamomileRosette className="w-12 h-12" color="#DDD798" />
+                            <span className="font-display text-lg">{product.name}</span>
+                          </div>
+                        ) : (
+                          <img
+                            src={product.image}
+                            alt={product.imageAlt}
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            onError={() =>
+                              setFailedImages((prev) => ({ ...prev, [product.id]: true }))
+                            }
+                            className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                          />
+                        )}
+                      </button>
+                    </div>
 
-                    {/* Subtle Floating Quick-Add Action */}
-                    <button
-                      type="button"
-                      onClick={() => onQuickAdd(product)}
-                      aria-label={`إضافة سريعة لـ ${product.name}`}
-                      className="absolute bottom-3.5 left-3.5 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FDFCF9]/95 text-[#111936] text-xs font-semibold shadow-[0_8px_24px_rgba(17,25,54,0.18)] backdrop-blur-sm transition-all duration-200 hover:bg-[#22367B] hover:text-[#DDD798] active:scale-[0.97] whitespace-nowrap"
-                    >
-                      <Plus className="w-3.5 h-3.5 shrink-0" />
-                      <span>أضف للسلة</span>
-                    </button>
+                    {/* Interactive Seasonal Quick-Add Button */}
+                    <div className="absolute bottom-3.5 left-3.5 z-10">
+                      <SeasonalButton
+                        type="button"
+                        variant="quick"
+                        compact
+                        onClick={() => onQuickAdd(product)}
+                        aria-label={`إضافة سريعة لـ ${product.name}`}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold backdrop-blur-sm whitespace-nowrap"
+                      >
+                        <Plus className="w-3.5 h-3.5 shrink-0" />
+                        <span>أضف للسلة</span>
+                      </SeasonalButton>
+                    </div>
                   </div>
 
                   {/* Clean Unboxed Card Metadata */}
                   <div className="pt-4 flex flex-col flex-1 justify-between">
                     <div>
-                      <div className="flex items-center gap-2 text-xs text-[#5E6577]">
+                      <div style={{ color: theme.inkMuted }} className="flex items-center gap-2 text-xs">
                         <span>{categoryLabelMap.get(product.category) ?? product.categoryLabel}</span>
                         {product.editionNote && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="text-[#766E2B] font-medium">
+                            <span style={{ color: theme.priceColor }} className="font-semibold">
                               {product.editionNote}
                             </span>
                           </>
@@ -179,21 +194,30 @@ export function CatalogSection({
                       </div>
 
                       <div className="mt-1.5 flex items-baseline justify-between gap-4">
-                        <h3 className="font-body text-[19px] font-semibold text-[#111936] leading-snug">
+                        <h3
+                          style={{ color: theme.inkPrimary }}
+                          className="font-body text-[19px] font-semibold leading-snug"
+                        >
                           <button
                             type="button"
                             onClick={() => onSelectProduct(product)}
-                            className="text-right hover:text-[#22367B] transition-colors"
+                            className="text-right hover:opacity-80 transition-opacity"
                           >
                             {product.name}
                           </button>
                         </h3>
-                        <p className="text-[15px] font-semibold text-[#22367B] tabular-nums whitespace-nowrap shrink-0">
+                        <p
+                          style={{ color: theme.priceColor }}
+                          className="text-[15px] font-bold tabular-nums whitespace-nowrap shrink-0"
+                        >
                           {formatIQD(product.basePrice)}
                         </p>
                       </div>
 
-                      <p className="mt-2 text-sm text-[#4B5368] leading-relaxed line-clamp-2">
+                      <p
+                        style={{ color: theme.inkMuted }}
+                        className="mt-2 text-sm leading-relaxed line-clamp-2"
+                      >
                         {product.shortDescription}
                       </p>
                     </div>

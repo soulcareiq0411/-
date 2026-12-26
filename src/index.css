@@ -198,6 +198,102 @@
   will-change: transform, opacity;
 }
 
+@keyframes seasonal-burst-particle {
+  0% {
+    transform: translate3d(-50%, 0, 0) scale(0.85) rotate(0deg);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(-50% + var(--burst-dx, 0px)), var(--burst-dy, 52px), 0)
+      scale(0.35) rotate(var(--burst-rot, 160deg));
+    opacity: 0;
+  }
+}
+
+.seasonal-burst-particle {
+  animation: seasonal-burst-particle 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes seasonal-cap-shake {
+  0% {
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+  25% {
+    transform: translate3d(0, 2px, 0) scaleY(0.76);
+  }
+  55% {
+    transform: translate3d(0, -1px, 0) scaleY(1.06);
+  }
+  80% {
+    transform: translate3d(0, 1px, 0) scaleY(0.96);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+}
+
+.seasonal-cap-shake {
+  animation: seasonal-cap-shake 0.38s ease-out;
+  transform-origin: center bottom;
+}
+
+@keyframes seasonal-sheen-slide {
+  0%, 60% {
+    transform: translate3d(160%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  72% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(-220%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.seasonal-sheen-bar {
+  position: absolute;
+  inset: -4px auto -4px 0;
+  width: 34%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+  animation: seasonal-sheen-slide 4.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes seasonal-tassel-swing {
+  0%, 100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+.seasonal-tassel-swing {
+  animation: seasonal-tassel-swing 2.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes seasonal-garland-breathe {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+}
+
+.seasonal-garland-breathe {
+  animation: seasonal-garland-breathe 2.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

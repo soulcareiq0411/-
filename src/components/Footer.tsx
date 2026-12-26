@@ -1,7 +1,9 @@
 import { Instagram, Lock, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { useSeasonalTheme } from '../context/ThemeContext';
 import { STORE_INFO } from '../data/products';
 import type { StoreConfig } from '../types/store';
 import { buildCustomInquiryUrl } from '../utils/cart';
+import { SeasonalLink } from './SeasonalButton';
 
 interface FooterProps {
   config: StoreConfig;
@@ -9,10 +11,13 @@ interface FooterProps {
 }
 
 export function Footer({ config, onOpenAdmin }: FooterProps) {
+  const theme = useSeasonalTheme();
+
   return (
     <footer
       id="contact"
-      className="bg-[#0E1736] text-[#F9F8F4] border-t border-[#DDD798]/15"
+      style={{ backgroundColor: theme.footerBg, borderTopColor: theme.heroFrameBorder }}
+      className="text-[#F9F8F4] border-t transition-colors duration-500"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 py-14 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
@@ -40,15 +45,16 @@ export function Footer({ config, onOpenAdmin }: FooterProps) {
                 <Instagram className="w-4 h-4 shrink-0" />
                 <span dir="ltr">{STORE_INFO.handle}</span>
               </a>
-              <a
+              <SeasonalLink
                 href={buildCustomInquiryUrl(undefined, config.whatsappNumber)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#DDD798] text-[#111936] text-xs font-semibold hover:bg-[#E9E4A9] transition-colors whitespace-nowrap"
+                compact
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" />
                 <span>واتساب مباشر</span>
-              </a>
+              </SeasonalLink>
             </div>
           </div>
 

@@ -4,6 +4,8 @@ import { Check, ShoppingBag, X } from 'lucide-react';
 import { SIZE_OPTIONS } from '../data/products';
 import type { BouquetProduct, SizeId } from '../types/store';
 import { formatIQD, getUnitPrice } from '../utils/cart';
+import { useSeasonalTheme } from '../context/ThemeContext';
+import { SeasonalButton } from './SeasonalButton';
 
 interface ProductDrawerProps {
   product: BouquetProduct | null;
@@ -14,6 +16,7 @@ interface ProductDrawerProps {
 export function ProductDrawer({ product, onClose, onAddToCart }: ProductDrawerProps) {
   const [selectedSize, setSelectedSize] = useState<SizeId>('standard');
   const [cardMessage, setCardMessage] = useState('');
+  const theme = useSeasonalTheme();
 
   useEffect(() => {
     if (product) {
@@ -95,7 +98,10 @@ export function ProductDrawer({ product, onClose, onAddToCart }: ProductDrawerPr
                   >
                     {product.name}
                   </h2>
-                  <p className="text-xl font-bold text-[#22367B] tabular-nums whitespace-nowrap">
+                  <p
+                    style={{ color: theme.priceColor }}
+                    className="text-xl font-bold tabular-nums whitespace-nowrap"
+                  >
                     {formatIQD(unitPrice)}
                   </p>
                 </div>
@@ -197,19 +203,19 @@ export function ProductDrawer({ product, onClose, onAddToCart }: ProductDrawerPr
 
             {/* Sticky Bottom Add-to-Cart Bar */}
             <div className="px-6 py-4 bg-[#FDFCF9] border-t border-[#E4E1D6] shrink-0">
-              <button
+              <SeasonalButton
                 type="button"
                 onClick={() => {
                   onAddToCart(product, selectedSize, cardMessage);
                   onClose();
                 }}
-                className="w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-full bg-[#22367B] text-[#DDD798] text-[15px] font-semibold transition-all duration-200 hover:bg-[#1A2A63] active:scale-[0.99]"
+                className="w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-full text-[15px] font-semibold"
               >
                 <ShoppingBag className="w-4 h-4 shrink-0" />
                 <span>إضافة إلى السلة</span>
-                <span aria-hidden="true" className="text-[#DDD798]/50">·</span>
+                <span aria-hidden="true" className="opacity-50">·</span>
                 <span className="tabular-nums">{formatIQD(unitPrice)}</span>
-              </button>
+              </SeasonalButton>
             </div>
           </motion.div>
         </div>
